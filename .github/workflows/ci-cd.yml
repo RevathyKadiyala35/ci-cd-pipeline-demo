@@ -1,0 +1,50 @@
+name: CI/CD Pipeline
+
+# Trigger the workflow on push and pull request to the main branch
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  # Job 1: Build and Test
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout the repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Step 2: Set up Node.js environment
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      # Step 3: Install dependencies
+      - name: Install Dependencies
+        run: npm install
+
+      # Step 4: Run basic tests (Jest)
+      - name: Run Tests
+        run: npm test
+
+      # Step 5: Build Check (Simulation)
+      - name: Build Project
+        run: npm run build
+
+  # Job 2: Simulation of Deployment (Only runs if Job 1 succeeds)
+  deploy:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Simulated Deployment
+        run: |
+          echo "Initiating deployment process..."
+          echo "Connecting to production server (simulated)..."
+          echo "Deploying application artifacts..."
+          echo "Application successfully deployed to production!"
